@@ -1,0 +1,111 @@
+{
+  "modele": "LogReg C=0.3",
+  "leakage": {
+    "val_core_deja_vu": 0.6090921464543351,
+    "test_core_deja_vu": 0.6000541931987535,
+    "coeurs_multi_etiquettes": 0,
+    "coeurs_distincts": 27124
+  },
+  "test": {
+    "accuracy": 1.0,
+    "f1_macro": 1.0
+  },
+  "texte_deja_vu_en_train+val": {
+    "n": 4964,
+    "accuracy": 1.0,
+    "f1_macro": 1.0
+  },
+  "texte_inedit": {
+    "n": 2417,
+    "accuracy": 1.0,
+    "f1_macro": 1.0
+  },
+  "par_theme": {
+    "economy": {
+      "n": 1240,
+      "f1_macro": 1.0
+    },
+    "health": {
+      "n": 1217,
+      "f1_macro": 1.0
+    },
+    "politics": {
+      "n": 1241,
+      "f1_macro": 1.0
+    },
+    "religion": {
+      "n": 1228,
+      "f1_macro": 1.0
+    },
+    "sport": {
+      "n": 1237,
+      "f1_macro": 1.0
+    },
+    "technology": {
+      "n": 1218,
+      "f1_macro": 1.0
+    }
+  },
+  "rapport": {
+    "anger": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1477.0
+    },
+    "hope": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1476.0
+    },
+    "joy": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1476.0
+    },
+    "neutral": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1479.0
+    },
+    "sadness": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1473.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 7381.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 7381.0
+    }
+  },
+  "baseline_majoritaire_test": 0.2001083863975071,
+  "train_seul_texte_inedit": {
+    "n": 2952,
+    "accuracy": 1.0,
+    "f1_macro": 1.0
+  },
+  "cv_groupee_f1_macro": {
+    "folds": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "moyenne": 1.0,
+    "ecart_type": 0.0
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "phrases_base": 1591,
+  "cv_par_phrase": {
+    "LogReg | mots": {
+      "f1_macro_moy": 0.8845268633383601,
+      "std": 0.024997556745793365
+    },
+    "LinearSVC | mots": {
+      "f1_macro_moy": 0.9148308447297364,
+      "std": 0.013577366104776788
+    },
+    "ComplementNB | mots": {
+      "f1_macro_moy": 0.832822341311546,
+      "std": 0.015691654755576576
+    },
+    "LogReg | car": {
+      "f1_macro_moy": 0.9151533913567604,
+      "std": 0.013260846092039534
+    },
+    "LinearSVC | car": {
+      "f1_macro_moy": 0.9197692523315434,
+      "std": 0.006603735900359375
+    },
+    "ComplementNB | car": {
+      "f1_macro_moy": 0.7968612122122419,
+      "std": 0.0329034446947783
+    },
+    "LogReg | mots+car": {
+      "f1_macro_moy": 0.9253123330544055,
+      "std": 0.012281331375040712
+    },
+    "LinearSVC | mots+car": {
+      "f1_macro_moy": 0.9349206623278622,
+      "std": 0.0051816569276159795
+    },
+    "ComplementNB | mots+car": {
+      "f1_macro_moy": 0.8334346704570885,
+      "std": 0.019511687578913018
+    }
+  },
+  "split_par_phrase": {
+    "modele": "LinearSVC | mots+car",
+    "n_train": 42770,
+    "n_test": 6285,
+    "val_scores": {
+      "LogReg | mots": 0.8219582383602765,
+      "LinearSVC | mots": 0.8887152545551096,
+      "ComplementNB | mots": 0.8043721237374394,
+      "LogReg | car": 0.9016657539337011,
+      "LinearSVC | car": 0.911112871485083,
+      "ComplementNB | car": 0.8263271569398029,
+      "LogReg | mots+car": 0.9046200984490923,
+      "LinearSVC | mots+car": 0.9120986170853668,
+      "ComplementNB | mots+car": 0.8584432636132027
+    },
+    "test_accuracy": 0.939538583929992,
+    "test_f1_macro": 0.946513858773493,
+    "rapport": {
+      "anger": {
+        "precision": 0.897160883280757,
+        "recall": 1.0,
+        "f1-score": 0.9457931493182574,
+        "support": 1422.0
+      },
+      "hope": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1265.0
+      },
+      "joy": {
+        "precision": 0.9177358490566038,
+        "recall": 0.918429003021148,
+        "f1-score": 0.918082295205738,
+        "support": 1324.0
+      },
+      "neutral": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 745.0
+      },
+      "sadness": {
+        "precision": 0.9208791208791208,
+        "recall": 0.8221059516023544,
+        "f1-score": 0.8686938493434693,
+        "support": 1529.0
+      },
+      "accuracy": 0.939538583929992,
+      "macro avg": {
+        "precision": 0.9471551706432964,
+        "recall": 0.9481069909247004,
+        "f1-score": 0.946513858773493,
+        "support": 6285.0
+      },
+      "weighted avg": {
+        "precision": 0.9401542109785769,
+        "recall": 0.939538583929992,
+        "f1-score": 0.9385348787317619,
+        "support": 6285.0
+      }
+    },
+    "par_theme": {
+      "economy": 0.909597108322507,
+      "health": 0.8470498470347895,
+      "politics": 1.0,
+      "religion": 1.0,
+      "sport": 1.0,
+      "technology": 0.9527198947137532
+    },
+    "test_f1_texte_brut": 0.9428120989394158
+  }
+}
