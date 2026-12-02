@@ -1,16 +1,20 @@
-from pathlib import Path
+"""Étape 3 — Visualisation : graphiques d'exploration du corpus.
+
+Entrée  : data/dataset_nettoye.csv (+ AI_agent/output/dataset_sources.csv s'il existe)
+Sorties : reports/figures/exploration/*.png
+Lancement : python "projet ML/src/visualisation.py"
+"""
 from urllib.parse import urlparse
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-PROJECT_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = PROJECT_DIR / "donnees"
-DATASET_FILE = OUTPUT_DIR / "dataset_nettoye.csv"
-MANIFEST_FILE = OUTPUT_DIR / "dataset_sources.csv"
-PLOTS_DIR = OUTPUT_DIR / "plots"
-PLOTS_DIR.mkdir(parents=True, exist_ok=True)
+from config import AGENT_MANIFEST, DATASET_FILE, FIG_EXPLORATION_DIR, ensure_dirs
+
+MANIFEST_FILE = AGENT_MANIFEST
+PLOTS_DIR = FIG_EXPLORATION_DIR
+ensure_dirs()
 
 EMOTION_ORDER = ["joy", "hope", "neutral", "sadness", "anger"]
 EMOTION_COLORS = {
@@ -143,4 +147,4 @@ if MANIFEST_FILE.exists():
 print("\nEmotion percentages:")
 print((df["emotion"].value_counts(normalize=True) * 100).round(1))
 
-plt.show()
+plt.close("all")  # les figures sont enregistrées sur disque; pas de fenêtre bloquante

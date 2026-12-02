@@ -1,17 +1,24 @@
-"""Génère un bilan descriptif reproductible du corpus préparé."""
+"""Étape 2 — Exploration : bilan descriptif reproductible du corpus préparé.
+
+Entrée  : data/dataset_nettoye.csv
+Sorties : reports/metrics/{exploration.json,croisement_theme_emotion.csv} et reports/rapport_exploratoire.md
+Lancement : python "projet ML/src/exploration.py"
+"""
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent
-DATA = ROOT / "donnees" / "dataset_nettoye.csv"
-OUT = ROOT / "donnees"
+from config import DATASET_FILE, METRICS_DIR, REPORTS_DIR, ensure_dirs
+
+DATA = DATASET_FILE
+OUT = METRICS_DIR
+REPORT_FILE = REPORTS_DIR / "rapport_exploratoire.md"
 
 
 def main() -> None:
+    ensure_dirs()
     frame = pd.read_csv(DATA, encoding="utf-8-sig")
     frame["longueur"] = frame["text"].fillna("").astype(str).str.len()
     cross = pd.crosstab(frame["topic"], frame["emotion"], margins=True)
@@ -52,12 +59,12 @@ def main() -> None:
     lines += [f"| {k} | {v:,} | {v / len(frame):.1%} |" for k, v in summary["emotions"].items()]
     lines += [
         "", "## Contrôles et interprétation", "",
-        "Le tableau détaillé thème × émotion est disponible dans `donnees/croisement_theme_emotion.csv`. Les effectifs proches dans les 30 cellules sont inhabituels pour des conversations spontanées et peuvent signaler une construction ou un équilibrage du corpus. La répartition ne doit donc pas être interprétée comme la fréquence des émotions dans la population.",
+        "Le tableau détaillé thème × émotion est disponible dans `metrics/croisement_theme_emotion.csv`. Les effectifs proches dans les 30 cellules sont inhabituels pour des conversations spontanées et peuvent signaler une construction ou un équilibrage du corpus. La répartition ne doit donc pas être interprétée comme la fréquence des émotions dans la population.",
         "", "Contrôles à réaliser avant modélisation : vérifier la provenance ligne par ligne; auditer manuellement un échantillon stratifié; vérifier les doublons quasi identiques; contrôler les dialectes, l'ironie et les annotations; conserver les sources et dates; puis séparer les partitions par source/auteur si ces identifiants deviennent disponibles.",
-        "", "## Reproduction", "", "Depuis ce dossier : `python analyse_exploratoire.py`.", "",
+        "", "## Reproduction", "", "Depuis la racine du dépôt : `python \"projet ML/src/exploration.py\"`.", "",
     ]
-    (ROOT / "rapport_exploratoire.md").write_text("\n".join(lines), encoding="utf-8")
-    print(f"Bilan écrit dans {ROOT / 'rapport_exploratoire.md'}")
+    REPORT_FILE.write_text("\n".join(lines), encoding="utf-8")
+    print(f"Bilan écrit dans {REPORT_FILE}")
 
 
 if __name__ == "__main__":

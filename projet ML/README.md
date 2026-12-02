@@ -1,75 +1,69 @@
-# Analyse des émotions dans des textes arabes
+# Détection des émotions dans des textes arabes — partie ML
 
-## Résumé
+Pipeline de préparation, d'exploration et de classification d'émotions (`joy`, `anger`, `sadness`, `hope`, `neutral`) sur six thèmes (`sport`, `economy`, `politics`, `religion`, `technology`, `health`). Le corpus de référence compte 49 055 textes après nettoyage. La collecte par agent IA se trouve dans [`../AI_agent/`](../AI_agent/).
 
-Le projet réunit un agent IA de collecte et d'annotation initiale, des scripts reproductibles d'exploration et de préparation, ainsi qu'un corpus de textes arabes classés par thème et émotion. Il suit quatre phases de la démarche CRISP-DM : **compréhension métier**, **collecte**, **compréhension des données** et **préparation**. Le corpus analysé comprend 49 055 lignes après nettoyage, six thèmes et cinq émotions, réparties en trois partitions.
+## Résultat de référence
 
-## Parcours du projet
+| Évaluation | F1 macro | Remarque |
+|---|---:|---|
+| **Test disjoint par phrase de base** (LinearSVC, mots + caractères) | **0,947** | Évaluation de référence, `src/evaluation_stricte.py` |
+| Validation croisée par phrase de base (5 plis) | 0,935 ± 0,005 | Même script |
+| Découpage aléatoire 70/15/15 | 1,000 | **Surestimé** : fuite entre partitions, voir ci-dessous |
 
-1. Lire [`collecte_et_methodologie.md`](collecte_et_methodologie.md) : problème, objectifs, plan, sources et protocole.
-2. Consulter [`dictionnaire_donnees.md`](dictionnaire_donnees.md) : schéma, vocabulaire et contrôles.
-3. Lire le rapport illustré [`rapport_projet.tex`](../rapport_projet.tex); son PDF est [`rapport_projet.pdf`](../rapport_projet.pdf).
-4. Pour lancer l'agent, configurer les clés API dans `AI_agent/.env`, puis exécuter `python AI_agent/agent.py` depuis la racine.
-5. Relancer la préparation : `python "projet ML/nettoyage.py"`.
-6. Regénérer l'exploration : `python "projet ML/analyse_exploratoire.py"`.
+Les thèmes les plus difficiles sont `health` (F1 0,85) et `economy` (0,91).
 
-## Étapes réalisées
+**Pourquoi 1,000 est trompeur.** Les textes du corpus sont construits autour d'environ 1 591 phrases de base, chacune associée à une seule émotion, auxquelles s'ajoutent un préfixe et un emoji variables. Un découpage aléatoire place les mêmes phrases de base dans train et test : le modèle les reconnaît sans généraliser. `src/entrainement.py` conserve ce découpage comme **diagnostic de fuite** ; seule l'évaluation stricte mesure la généralisation à des phrases nouvelles. Ces scores ne disent pas comment le modèle se comporterait sur de vrais textes issus du Web.
 
-### 1. Compréhension métier
-
-Question exploratoire : comment la distribution des émotions annotées varie-t-elle selon le thème ? L'apprentissage automatique est un prolongement possible pour automatiser une classification, mais cette livraison ne contient pas de modèle entraîné et ne mesure pas la représentativité du corpus.
-
-### 2. Collecte
-
-L'agent `AI_agent/agent.py` utilise Tavily pour rechercher des pages Web publiques et Gemini pour filtrer et annoter les segments pertinents. Il exporte `AI_agent/output/dataset.csv`, un manifeste `AI_agent/output/dataset_sources.csv` et le résumé `AI_agent/output/collecte_run.json`. Le jeu historique `AI_agent/output/arabic_topic_emotion_dataset_50000.csv` sert de corpus de référence présent; le script de préparation sélectionne automatiquement la sortie de l'agent lorsqu'elle existe.
-
-### 3. Compréhension des données
-
-50 050 lignes initiales, aucune valeur manquante observée, six thèmes et cinq émotions, textes de 32 à 81 caractères (médiane 57). Le bilan détaillé est généré dans `rapport_exploratoire.md`; l'analyse croisée est disponible en CSV.
-
-### 4. Préparation
-
-Normalisation des espaces et des étiquettes, retrait des textes vides et labels inconnus (aucun observé), déduplication exacte insensible à la casse (995 textes retirés), conservation des caractères arabes et emojis, réidentification puis séparation stratifiée à 70/15/15 (graine 42). Voir `nettoyage.py` pour le code reproductible.
-
-## Arborescence
+## Structure
 
 ```text
 projet ML/
 ├── README.md
-├── collecte_et_methodologie.md
-├── dictionnaire_donnees.md
-├── rapport_exploratoire.md
-├── nettoyage.py
-├── analyse_exploratoire.py
-└── donnees/
-    ├── dataset_nettoye.csv
-    ├── train.csv
-    ├── validation.csv
-    ├── test.csv
-    ├── statistiques.json
-    ├── exploration.json
-    └── croisement_theme_emotion.csv
+├── requirements.txt
+├── src/                      # code, un script par étape
+│   ├── config.py             #   chemins et constantes partagés
+│   ├── preparation.py        #   1. nettoyage, déduplication, découpage 70/15/15
+│   ├── exploration.py        #   2. statistiques et rapport exploratoire
+│   ├── visualisation.py      #   3. graphiques d'exploration
+│   ├── entrainement.py       #   4. modèles, diagnostic de fuite, sauvegarde du modèle
+│   ├── evaluation_stricte.py #   5. évaluation de référence (découpage par phrase de base)
+│   └── prediction.py         #   6. prédiction avec le modèle sauvegardé
+├── data/                     # jeu nettoyé et partitions train / validation / test
+├── models/                   # modele_final.joblib
+├── reports/                  # sorties générées par les scripts (ne pas éditer à la main)
+│   ├── metrics/              #   JSON et CSV de statistiques et de résultats
+│   ├── errors/               #   exemples d'erreurs de classification
+│   ├── figures/              #   exploration/ et modele/
+│   └── rapport_exploratoire.md
+└── docs/                     # documentation rédigée à la main
+    ├── collecte_et_methodologie.md
+    └── dictionnaire_donnees.md
 ```
 
-## Installation et reproduction
+## Utilisation
 
-Python 3.10+ avec `pandas`, `numpy`, `python-dotenv`, `tavily-python` et `google-genai` :
+Les scripts calculent leurs chemins à partir de leur propre emplacement : ils se lancent depuis n'importe quel dossier. Exemples depuis la racine du dépôt :
 
-```powershell
-python -m pip install pandas numpy python-dotenv tavily-python google-genai
-python AI_agent/agent.py
-python "projet ML/nettoyage.py"
-python "projet ML/analyse_exploratoire.py"
+```bash
+pip install -r "projet ML/requirements.txt"
+
+python "projet ML/src/preparation.py"          # -> data/, reports/metrics/statistiques.json
+python "projet ML/src/exploration.py"          # -> reports/metrics/, reports/rapport_exploratoire.md
+python "projet ML/src/visualisation.py"        # -> reports/figures/exploration/
+python "projet ML/src/entrainement.py"         # -> models/, reports/ (quelques minutes)
+python "projet ML/src/evaluation_stricte.py"   # -> reports/metrics/evaluation_stricte.json (quelques minutes)
+
+python "projet ML/src/prediction.py" "نص عربي"  # -> émotion prédite
 ```
 
-Les exports CSV sont en UTF-8 avec BOM. Le schéma est `id,text,topic,emotion`. Pour un futur classifieur, utiliser `text` comme entrée et `emotion` comme cible, exclure `id`; `topic` sert aux analyses par thème. Éviter toute fuite entre partitions si des sources ou auteurs deviennent disponibles.
+`preparation.py` lit `AI_agent/output/dataset.csv` s'il existe, sinon le corpus de référence `AI_agent/output/arabic_topic_emotion_dataset_50000.csv`. La graine est fixée (42) : relancer les scripts redonne les mêmes partitions.
 
-Le rapport LaTeX et son PDF sont à la racine du dépôt. Depuis la racine, le source se compile avec `xelatex rapport_projet.tex`.
+## Formats
 
-## Prochaines étapes recommandées
+CSV en UTF-8 avec BOM, schéma `id,text,topic,emotion`. Pour un classifieur, utiliser `text` comme entrée et `emotion` comme cible ; exclure `id`. Détails dans [`docs/dictionnaire_donnees.md`](docs/dictionnaire_donnees.md) et démarche dans [`docs/collecte_et_methodologie.md`](docs/collecte_et_methodologie.md).
 
-1. Maintenir le sujet du prompt et le périmètre six thèmes du dataset alignés.
-2. Établir la provenance et joindre URL/date/plateforme à chaque observation.
-3. Auditer un échantillon stratifié avec deux annotateurs, documenter les désaccords et calculer leur accord.
-4. Mesurer les quasi-doublons et les fuites de formulations entre partitions.
-5. Après validation seulement, comparer un modèle de référence et un modèle arabe; rapporter F1 macro, matrice de confusion et résultats par thème/classe.
+## Limites connues
+
+- Le modèle sauvegardé (`models/modele_final.joblib`) provient du pipeline à découpage aléatoire, pas du découpage par phrase de base.
+- Les annotations ont été produites avec l'aide d'un LLM et n'ont pas été validées par des humains ; la provenance ligne par ligne du corpus de référence n'est pas disponible.
+- Les prochaines étapes utiles : tester sur un petit jeu de vrais textes annotés à la main, mesurer les quasi-doublons, et entraîner le modèle final avec le découpage par phrase de base.

@@ -1,24 +1,24 @@
-"""Nettoyage reproductible du jeu de données d'émotions arabes."""
+"""Étape 1 — Préparation : nettoyage reproductible du jeu de données d'émotions arabes.
+
+Entrée  : AI_agent/output/dataset.csv (sinon le corpus de référence de 50 000 lignes)
+Sorties : data/{dataset_nettoye,train,validation,test}.csv et reports/metrics/statistiques.json
+Lancement : python "projet ML/src/preparation.py"   (depuis n'importe quel dossier)
+"""
 
 from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
+from config import (
+    AGENT_SOURCE, ARCHIVE_SOURCE, DATA_DIR, EXPECTED_COLUMNS, METRICS_DIR,
+    REPO_ROOT, SEED, VALID_EMOTIONS, VALID_TOPICS, ensure_dirs,
+)
 
-ROOT = Path(__file__).resolve().parent
-OUTPUT_DIR = ROOT.parent / "AI_agent" / "output"
-AGENT_SOURCE = OUTPUT_DIR / "dataset.csv"
-ARCHIVE_SOURCE = OUTPUT_DIR / "arabic_topic_emotion_dataset_50000.csv"
 SOURCE = AGENT_SOURCE if AGENT_SOURCE.exists() else ARCHIVE_SOURCE
-DATA_DIR = ROOT / "donnees"
-SEED = 42
-VALID_TOPICS = {"sport", "economy", "politics", "religion", "technology", "health"}
-VALID_EMOTIONS = {"joy", "anger", "sadness", "hope", "neutral"}
-EXPECTED_COLUMNS = ["id", "text", "topic", "emotion"]
 
 
 def clean_text(value: object) -> str:
@@ -31,7 +31,7 @@ def clean_text(value: object) -> str:
 def split_stratified(frame: pd.DataFrame) -> tuple[pd.DataFrame, ...]:
     """Répartit chaque couple thème/émotion en 70 % / 15 % / 15 %."""
     train_parts, validation_parts, test_parts = [], [], []
-    rng = __import__("numpy").random.default_rng(SEED)
+    rng = np.random.default_rng(SEED)
     strata = frame.groupby(["topic", "emotion"], sort=True, dropna=False)
     for _, group in strata:
         indices = group.index.to_numpy().copy()
@@ -52,7 +52,7 @@ def split_stratified(frame: pd.DataFrame) -> tuple[pd.DataFrame, ...]:
 def main() -> None:
     if not SOURCE.exists():
         raise FileNotFoundError(f"CSV source introuvable : {SOURCE}")
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    ensure_dirs()
 
     original = pd.read_csv(SOURCE, encoding="utf-8-sig")
     missing_columns = sorted(set(EXPECTED_COLUMNS) - set(original.columns))
@@ -88,7 +88,7 @@ def main() -> None:
     test.to_csv(DATA_DIR / "test.csv", index=False, encoding="utf-8-sig")
 
     stats = {
-        "source": str(SOURCE.relative_to(ROOT.parent)),
+        "source": SOURCE.relative_to(REPO_ROOT).as_posix(),
         "seed": SEED,
         "rows_initiales": initial_rows,
         "valeurs_manquantes_initiales": missing_values,
@@ -110,7 +110,7 @@ def main() -> None:
             for (topic, emotion), count in data.groupby(["topic", "emotion"]).size().items()
         },
     }
-    (DATA_DIR / "statistiques.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
+    (METRICS_DIR / "statistiques.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(stats, ensure_ascii=False, indent=2))
 
 

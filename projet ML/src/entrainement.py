@@ -1,8 +1,16 @@
-"""Entraînement et évaluation de classifieurs d'émotions (texte arabe).
-Exécution depuis 'projet ML/' : python entrainement_evaluation.py
-Sélection des hyperparamètres sur validation; test utilisé une seule fois."""
+"""Étape 4 — Entraînement et évaluation (découpage ALÉATOIRE du projet) de classifieurs d'émotions.
+
+Sélection des hyperparamètres sur validation; test utilisé une seule fois.
+ATTENTION : ce découpage laisse les mêmes phrases de base dans train et test (fuite),
+d'où des scores de 100 %. Ce script sert de DIAGNOSTIC DE FUITE et produit le modèle
+sauvegardé. L'évaluation de référence est src/evaluation_stricte.py.
+
+Entrée  : data/{train,validation,test}.csv
+Sorties : models/modele_final.joblib, reports/metrics/{split_aleatoire_fuite.json,comparaison_validation.csv},
+          reports/errors/erreurs_split_aleatoire.csv, reports/figures/modele/*.png
+Lancement : python "projet ML/src/entrainement.py"
+"""
 import json, re, time, joblib
-from pathlib import Path
 import numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -15,8 +23,9 @@ from sklearn.dummy import DummyClassifier
 from sklearn.metrics import (accuracy_score, f1_score, classification_report,
                              confusion_matrix, ConfusionMatrixDisplay)
 
-D, OUT = Path("donnees"), Path("modele"); OUT.mkdir(exist_ok=True)
-PL = OUT / "plots"; PL.mkdir(exist_ok=True)
+from config import (DATA_DIR as D, ERRORS_DIR, FIG_MODEL_DIR as PL, METRICS_DIR,
+                    MODEL_FILE, ensure_dirs)
+ensure_dirs()
 tr, va, te = (pd.read_csv(D / f"{n}.csv") for n in ("train", "validation", "test"))
 LABELS = sorted(tr.emotion.unique())
 
@@ -62,7 +71,7 @@ for name, m in cands.items():
                  "f1_macro_val": f1_score(va.emotion, p, average="macro"), "sec": round(time.time() - t, 1)})
     print(rows[-1])
 sel = pd.DataFrame(rows).sort_values("f1_macro_val", ascending=False)
-sel.to_csv(OUT / "comparaison_validation.csv", index=False)
+sel.to_csv(METRICS_DIR / "comparaison_validation.csv", index=False)
 best = sel.iloc[0].modele; print("Meilleur sur validation:", best)
 
 # ---- 3. Évaluation finale sur test (modèle réentraîné sur train+validation)
@@ -114,6 +123,7 @@ ax.set_ylabel("F1 macro"); ax.set_title("Effet du recouvrement de textes"); plt.
 
 # erreurs
 err = te.assign(pred=pred)[pred != y.values][["text", "topic", "emotion", "pred"]]
-err.head(200).to_csv(OUT / "exemples_erreurs.csv", index=False, encoding="utf-8-sig")
-joblib.dump({"vectorizers": vs2, "model": final, "labels": LABELS}, OUT / "modele_final.joblib")
-json.dump(res, open(OUT / "resultats.json", "w"), indent=2, ensure_ascii=False, default=float)
+err.head(200).to_csv(ERRORS_DIR / "erreurs_split_aleatoire.csv", index=False, encoding="utf-8-sig")
+joblib.dump({"vectorizers": vs2, "model": final, "labels": LABELS}, MODEL_FILE)
+with open(METRICS_DIR / "split_aleatoire_fuite.json", "w", encoding="utf-8") as f:
+    json.dump(res, f, indent=2, ensure_ascii=False, default=float)

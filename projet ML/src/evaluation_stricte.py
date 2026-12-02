@@ -1,8 +1,13 @@
-"""Évaluation stricte : aucune phrase de base (gabarit) commune entre train et test.
+"""Étape 5 — Évaluation stricte (RÉFÉRENCE) : aucune phrase de base (gabarit) commune entre train et test.
 Les ~1 600 phrases de base du corpus sont associées chacune à une seule émotion; la séparation
-aléatoire du projet les partage entre partitions. Ici on sépare PAR phrase de base."""
+aléatoire du projet les partage entre partitions. Ici on sépare PAR phrase de base.
+
+Entrée  : data/{train,validation,test}.csv
+Sorties : reports/metrics/evaluation_stricte.json, reports/errors/erreurs_evaluation_stricte.csv,
+          reports/figures/modele/matrice_confusion_stricte.png
+Lancement : python "projet ML/src/evaluation_stricte.py"
+"""
 import json, re, collections
-from pathlib import Path
 import numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from scipy.sparse import hstack
@@ -13,7 +18,8 @@ from sklearn.naive_bayes import ComplementNB
 from sklearn.model_selection import GroupKFold, GroupShuffleSplit
 from sklearn.metrics import accuracy_score, f1_score, confusion_matrix, ConfusionMatrixDisplay, classification_report
 
-D, OUT = Path("donnees"), Path("modele"); PL = OUT / "plots"; PL.mkdir(parents=True, exist_ok=True)
+from config import DATA_DIR as D, ERRORS_DIR, FIG_MODEL_DIR as PL, METRICS_DIR, ensure_dirs
+ensure_dirs()
 df = pd.concat([pd.read_csv(D / f"{n}.csv") for n in ("train", "validation", "test")], ignore_index=True)
 N = re.compile(r"[^\w\s]|_", re.U)
 df["core"] = df.text.map(lambda t: re.sub(r"\s+", " ", N.sub(" ", t)).strip())
@@ -75,5 +81,6 @@ print(classification_report(y, p, digits=4)); print("brut:", res["split_par_phra
 fig, ax = plt.subplots(figsize=(5.5, 5))
 ConfusionMatrixDisplay(confusion_matrix(y, p, labels=sorted(y.unique())), display_labels=sorted(y.unique())).plot(ax=ax, cmap="Blues", colorbar=False)
 ax.set_title(f"Test disjoint par phrase\n{bn} | {bk}"); plt.tight_layout(); plt.savefig(PL / "matrice_confusion_stricte.png", dpi=150); plt.close()
-te.assign(pred=p)[p != y.values][["text", "topic", "emotion", "pred"]].to_csv(OUT / "erreurs_test_strict.csv", index=False, encoding="utf-8-sig")
-json.dump(res, open(OUT / "resultats_stricts.json", "w"), indent=2, ensure_ascii=False, default=float)
+te.assign(pred=p)[p != y.values][["text", "topic", "emotion", "pred"]].to_csv(ERRORS_DIR / "erreurs_evaluation_stricte.csv", index=False, encoding="utf-8-sig")
+with open(METRICS_DIR / "evaluation_stricte.json", "w", encoding="utf-8") as f:
+    json.dump(res, f, indent=2, ensure_ascii=False, default=float)
